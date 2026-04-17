@@ -22,6 +22,24 @@ create_env_file: ## 📝 Create a new .env file from the example file.
 		cp .env.example .env; \
 	fi;
 
+DEPLOY_ENV ?= staging
+DEPLOY_TAG ?= $(shell git describe --tags --abbrev=0 2>/dev/null || echo "v1.0.0")
+
+.PHONY: deploy
+deploy: ## 🚀 Trigger deploy workflow. Usage: make deploy DEPLOY_ENV=staging DEPLOY_TAG=v1.10.0
+	@$(call print_message, "triggering deploy $(DEPLOY_TAG) → $(DEPLOY_ENV)")
+	@gh workflow run deploy.yml \
+		--field environment=$(DEPLOY_ENV) \
+		--field tag=$(DEPLOY_TAG)
+
+.PHONY: deploy/staging
+deploy/staging: ## 🟡 Deploy latest tag to staging.
+	@$(MAKE) deploy DEPLOY_ENV=staging DEPLOY_TAG=$(DEPLOY_TAG)
+
+.PHONY: deploy/production
+deploy/production: ## 🟢 Deploy latest tag to production (requires approval).
+	@$(MAKE) deploy DEPLOY_ENV=production DEPLOY_TAG=$(DEPLOY_TAG)
+
 .PHONY: help
 help: ## 📋 Display this help message with descriptions of all available commands.
 	@echo "Recommended usage: make [target]"
