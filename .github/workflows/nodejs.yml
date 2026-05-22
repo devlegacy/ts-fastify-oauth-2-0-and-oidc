@@ -29,10 +29,10 @@ jobs:
           corepack prepare pnpm@latest --activate
           pnpm config set store-dir ~/.pnpm-store
       # https://github.com/actions/setup-node
-      - name: Use Node.js ⚙️ 24.x
+      - name: Use Node.js ⚙️ 26.x
         uses: actions/setup-node@v6
         with:
-          node-version: 24.x
+          node-version: 26.x
           cache: pnpm
       # https://github.com/actions/cache
       - name: Cache dependencies 🔒
@@ -60,7 +60,7 @@ jobs:
       # fail-fast: false
       matrix:
         # REVIEW: In node 23 we can't use node --run yet
-        node-version: [24.x, 25.x] # current versions + next versions to prepare future migrations
+        node-version: [25.x, 26.x] # current versions + next versions to prepare future migrations
         # node-version: [22.x] # LTS fallback
     steps:
       ## Setup workspace
@@ -122,10 +122,10 @@ jobs:
           corepack prepare pnpm@latest --activate
           pnpm config set store-dir ~/.pnpm-store
       # https://github.com/actions/setup-node
-      - name: Use Node.js ⚙️ 24.x
+      - name: Use Node.js ⚙️ 26.x
         uses: actions/setup-node@v6
         with:
-          node-version: 24.x
+          node-version: 26.x
           cache: pnpm
       # https://github.com/actions/cache
       - name: Cache dependencies 🔒

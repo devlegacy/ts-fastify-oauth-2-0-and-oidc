@@ -1,6 +1,12 @@
-onlyBuiltDependencies:
-  - '@swc/core'
+allowBuilds:
+  '@swc/core': true
 
 overrides:
   diff@<8.0.3: '>=8.0.3'
   lodash@<4.17.21: '>=4.17.21'
+
+engineStrict: true
+minimumReleaseAge: 10080
+minimumReleaseAgeIgnoreMissingTime: true
+minimumReleaseAgeStrict: false
+saveExact: true
