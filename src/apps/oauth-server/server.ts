@@ -3,6 +3,7 @@ import {
   randomBytes,
 } from 'node:crypto'
 import {
+  IncomingMessage,
   type Server,
 } from 'node:http'
 import {
@@ -16,12 +17,12 @@ import {
   fileURLToPath,
 } from 'node:url'
 
+import OAuth2Server from '@node-oauth/oauth2-server'
 import Fastify, {
   type FastifyBaseLogger,
   type FastifyRequest,
   type PrintRoutesOptions,
 } from 'fastify'
-import OAuth2Server from 'oauth2-server'
 
 import {
   type Config,
@@ -38,8 +39,9 @@ import {
   getUser,
 } from '#/src/Contexts/Shared/infrastructure/Users/getUser.js'
 
+const fastifyLogger: FastifyBaseLogger = logger()
 const fastify = Fastify({
-  loggerInstance: logger() as FastifyBaseLogger,
+  loggerInstance: fastifyLogger,
 })
 const printRoutesOptions: PrintRoutesOptions = {
   commonPrefix: false,
@@ -81,7 +83,6 @@ const db = {
 }
 
 const oauth = new OAuth2Server({
-  // @ts-expect-error model is not fully typed and implement, the functions have params that we are not using
   model: {
     async getClient(clientId, clientSecret): Promise<OAuth2Server.Client> {
       info(
@@ -228,7 +229,7 @@ export class AppBackend {
         const {
           redirect_uri,
         } = req.body
-        const request = new Request(req)
+        const request = new Request(req as unknown as IncomingMessage)
         const response = new Response(res)
         const code = await oauth.authorize(
           request,
@@ -246,7 +247,7 @@ export class AppBackend {
         res.redirect(clientRedirect.toString())
       })
       .post('/oauth/token', async (req: FastifyRequest<{ Body: { client_id: string, client_secret: string, code: string, redirect_uri: string, grant_type: string } }>, res) => {
-        const request = new Request(req)
+        const request = new Request(req as unknown as IncomingMessage)
         const response = new Response(res)
         const token = await oauth.token(request, response)
         res.send({
@@ -258,7 +259,7 @@ export class AppBackend {
         })
       })
       .get('/private', async (req: FastifyRequest, res) => {
-        const request = new Request(req)
+        const request = new Request(req as unknown as IncomingMessage)
         const response = new Response(res)
         const token = await oauth.authenticate(request, response)
         return {

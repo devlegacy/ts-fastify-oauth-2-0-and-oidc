@@ -32,8 +32,9 @@ import {
   logger,
 } from '#/src/Contexts/Shared/infrastructure/Logger/PinoLogger.js'
 
+const fastifyLogger: FastifyBaseLogger = logger()
 const fastify = Fastify({
-  loggerInstance: logger() as FastifyBaseLogger,
+  loggerInstance: fastifyLogger,
 })
 const printRoutesOptions: PrintRoutesOptions = {
   commonPrefix: false,
