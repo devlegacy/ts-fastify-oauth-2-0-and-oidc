@@ -10,7 +10,9 @@ include ./.bin/vscode.mk
 
 .DEFAULT_GOAL := help
 
-SHELL := $(shell which sh)
+SHELL := $(shell which bash)
+
+.ONESHELL:
 
 .PHONY: create_env_file
 create_env_file: ## 📝 Create a new .env file from the example file.
@@ -67,14 +69,29 @@ package/globals: ## 🌐 Install all global dependencies required for the projec
 .PHONY: deps/update
 .SILENT: deps/update
 deps/update: ## ⬆️ Update all project dependencies to their latest versions.
-# $(print_message) "updating dependencies"
-	ncu -u && ncu --target minor -u && ncu --target patch -u
-	corepack prepare pnpm@latest --activate
-	NODE_ENV= corepack up
-	NODE_ENV= pnpm up --recursive
-	NODE_ENV= pnpm install
-	NODE_ENV= pnpm audit --fix
-	NODE_ENV= pnpm dedupe
+	set -eo pipefail
+	PNPM_QUIET_FLAGS="--config.loglevel=error"
+	NODE_ENV= pnpm audit || true
+	CI=true corepack use pnpm@latest-11
+	find . -type d -name node_modules -not -path '*/.git/*' -prune -exec rm -rf '{}' +
+	if command -v ncu &>/dev/null; then
+		NCU_CMD=ncu
+	elif [ -f ./node_modules/.bin/ncu ]; then
+		NCU_CMD=./node_modules/.bin/ncu
+	else
+		echo "ncu (npm-check-updates) not found. Install with one of:"
+		echo "  npm i -g npm-check-updates"
+		echo "  pnpm add -g npm-check-updates"
+		echo "  pnpm add -O npm-check-updates   # optional/local"
+		exit 1
+	fi
+	$$NCU_CMD --target patch -u && $$NCU_CMD --target minor -u && $$NCU_CMD -u
+	NODE_ENV= pnpm install $$PNPM_QUIET_FLAGS
+	NODE_ENV= pnpm up --recursive $$PNPM_QUIET_FLAGS
+	NODE_ENV= pnpm audit --fix=update $$PNPM_QUIET_FLAGS
+	NODE_ENV= pnpm dedupe $$PNPM_QUIET_FLAGS
+	NODE_ENV= pnpm rebuild @swc-node/register @swc/cli @swc/core
+	NODE_ENV= pnpm audit --ignore-unfixable
 
 .PHONY: setup/vscode
 setup/vscode: ## ⚙️ Setup the Visual Studio Code workspace.
