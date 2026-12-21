@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/devlegacy/ts-fastify-oauth-2-0-and-oidc/compare/ts-fastify-oauth-2-0-and-oidc@v1.10.0...ts-fastify-oauth-2-0-and-oidc@v1.11.0) (2026-12-21)
+
+
+### Features
+
+* **deploy:** add deploy workflow commands for staging and production ([c3448f7](https://github.com/devlegacy/ts-fastify-oauth-2-0-and-oidc/commit/c3448f742b16386f2e06e66f0e45f4a1f1239fdc))
+
 ## [1.10.0](https://github.com/devlegacy/ts-fastify-oauth-2-0-and-oidc/compare/ts-fastify-oauth-2-0-and-oidc@v1.9.0...ts-fastify-oauth-2-0-and-oidc@v1.10.0) (2026-04-07)
 
 
